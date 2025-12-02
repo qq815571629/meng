@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>周易解梦与运势推演系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: '楷体', 'STKaiti', 'SimSun', serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c0c14 0%, #1a1a2e 50%, #0f0f1f 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(120, 119, 198, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 80% 70%, rgba(255, 215, 0, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 40% 80%, rgba(106, 90, 205, 0.05) 0%, transparent 20%);
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0 30px;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        header::after {
+            content: "☯";
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0c0c14;
+            padding: 0 20px;
+            font-size: 2rem;
+            color: #FFD700;
+        }
+        
+        h1 {
+            font-size: 3.2rem;
+            margin-bottom: 15px;
+            color: #FFD700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+            letter-spacing: 3px;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: #aaa;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .classics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .classic-card {
+            background: rgba(25, 25, 40, 0.7);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .classic-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 215, 0, 0.3);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .classic-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+            transition: left 0.7s;
+        }
+        
+        .classic-card:hover::before {
+            left: 100%;
+        }
+        
+        .classic-name {
+            color: #FFD700;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .classic-author {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+        
+        .input-section {
+            background: rgba(20, 20, 35, 0.85);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .input-section::before {
+            content: "夢";
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 5rem;
+            color: rgba(255, 215, 0, 0.05);
+            z-index: 0;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: #FFD700;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .section-title i {
+            font-size: 1.8rem;
+        }
+        
+        .dream-form {
+            display: grid;
+            gap: 25px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #d4d4d4;
+        }
+        
+        textarea, select, input {
+            padding: 15px;
+            background: rgba(10, 10, 20, 0.8);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 8px;
+            color: #e6e6e6;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        textarea:focus, select:focus, input:focus {
+            outline: none;
+            border-color: #FFD700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+        }
+        
+        textarea {
+            min-height: 180px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+        
+        .dream-elements {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+        
+        .element-checkbox {
+            display: none;
+        }
+        
+        .element-label {
+            padding: 12px;
+            background: rgba(30, 30, 50, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .element-checkbox:checked + .element-label {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: #FFD700;
+            color: #FFD700;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 18px;
+            background: linear-gradient(to right, #8B7355, #A0522D, #8B4513);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-weight: bold;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        button::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        .result-section {
+            background: rgba(20, 20, 35, 0.85);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result-section::before {
+            content: "易";
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 5rem;
+            color: rgba(106, 90, 205, 0.05);
+            z-index: 0;
+        }
+        
+        .result-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            background: rgba(30, 30, 50, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #aaa;
+        }
+        
+        .tab.active {
+            background: rgba(106, 90, 205, 0.3);
+            border-color: #6a5acd;
+            color: #fff;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .result-card {
+            background: rgba(10, 10, 20, 0.7);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .result-card.dream {
+            border-left-color: #6a5acd;
+        }
+        
+        .result-card.fortune {
+            border-left-color: #FFD700;
+        }
+        
+        .result-card.advice {
+            border-left-color: #32CD32;
+        }
+        
+        .result-title {
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            color: #FFD700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-content {
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+        
+        .result-content p {
+            margin-bottom: 15px;
+        }
+        
+        .dream-symbols {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .symbol {
+            padding: 10px 15px;
+            background: rgba(106, 90, 205, 0.2);
+            border-radius: 8px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .gua-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .gua-card {
+            background: rgba(30, 30, 50, 0.7);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+        }
+        
+        .gua-name {
+            font-size: 1.5rem;
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+        
+        .gua-structure {
+            font-size: 3rem;
+            margin: 15px 0;
+        }
+        
+        .gua-meaning {
+            font-size: 1rem;
+            color: #aaa;
+            line-height: 1.6;
+        }
+        
+        .reference {
+            font-size: 0.95rem;
+            color: #888;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-style: italic;
+        }
+        
+        .fortune-chart {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .fortune-area {
+            padding: 20px;
+            background: rgba(30, 30, 50, 0.7);
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .fortune-title {
+            font-size: 1.3rem;
+            color: #FFD700;
+            margin-bottom: 15px;
+        }
+        
+        .fortune-level {
+            font-size: 2.5rem;
+            margin: 15px 0;
+        }
+        
+        .fortune-level.high {
+            color: #32CD32;
+        }
+        
+        .fortune-level.medium {
+            color: #FFD700;
+        }
+        
+        .fortune-level.low {
+            color: #FF6347;
+        }
+        
+        .fortune-desc {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        
+        .timeline {
+            position: relative;
+            margin: 30px 0;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: rgba(255, 215, 0, 0.3);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -36px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #FFD700;
+        }
+        
+        .timeline-date {
+            font-weight: bold;
+            color: #FFD700;
+            margin-bottom: 5px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px 0 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .footer-classics {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .footer-classic {
+            padding: 8px 15px;
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .dream-elements {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .classics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .classics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-section, .result-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-cloud-moon"></i> 周易解梦与运势推演</h1>
+            <div class="subtitle">
+                融汇《周易译注》、《卜筮正宗》、《周易古筮考》、《梅花易数》、《梅花易数讲义》、《高岛易断》六部经典智慧
+                <br>深度解析梦境意象，推演近期运势吉凶
+            </div>
+            
+            <div class="classics-grid">
+                <div class="classic-card">
+                    <div class="classic-name">《周易译注》</div>
+                    <div class="classic-author">黄寿祺、张善文 著</div>
+                </div>
+                <div class="classic-card">
+                    <div class="classic-name">《卜筮正宗》</div>
+                    <div class="classic-author">清·王洪绪 辑</div>
+                </div>
+                <div class="classic-card">
+                    <div class="classic-name">《周易古筮考》</div>
+                    <div class="classic-author">尚秉和 著</div>
+                </div>
+                <div class="classic-card">
+                    <div class="classic-name">《梅花易数》</div>
+                    <div class="classic-author">宋·邵雍 著</div>
+                </div>
+                <div class="classic-card">
+                    <div class="classic-name">《梅花易数讲义》</div>
+                    <div class="classic-author">黄赟 著</div>
+                </div>
+                <div class="classic-card">
+                    <div class="classic-name">《高岛易断》</div>
+                    <div class="classic-author">日·高岛吞象 著</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <div class="section-title">
+                    <i class="fas fa-dream-catcher"></i> 梦境描述
+                </div>
+                
+                <form class="dream-form" id="dreamForm">
+                    <div class="form-group">
+                        <label for="dream-input"><i class="fas fa-pen"></i> 请详细描述您的梦境：</label>
+                        <textarea id="dream-input" placeholder="请尽可能详细地描述梦境内容，包括人物、场景、情节、颜色、情绪等细节。例如：梦见自己在清澈的湖水中游泳，天空湛蓝，感到非常平静..." required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-heart"></i> 梦中主要情绪：</label>
+                        <select id="dream-emotion">
+                            <option value="">请选择情绪（非常重要）</option>
+                            <option value="fear">恐惧/焦虑</option>
+                            <option value="joy">喜悦/兴奋</option>
+                            <option value="sadness">悲伤/沮丧</option>
+                            <option value="anger">愤怒/烦躁</option>
+                            <option value="confusion">困惑/迷茫</option>
+                            <option value="peace">平静/安宁</option>
+                            <option value="surprise">惊讶/意外</option>
+                            <option value="shame">羞愧/尴尬</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-clock"></i> 梦境发生时间：</label>
+                        <select id="dream-time">
+                            <option value="">请选择大概时间（可选）</option>
+                            <option value="early_night">前半夜（入睡后2-3小时）</option>
+                            <option value="midnight">午夜（凌晨1-3点）</option>
+                            <option value="late_night">后半夜（凌晨3-5点）</option>
+                            <option value="morning">清晨（快醒来时）</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-shapes"></i> 梦境中出现的元素（可多选）：</label>
+                        <div class="dream-elements">
+                            <input type="checkbox" id="element-water" class="element-checkbox" value="water">
+                            <label for="element-water" class="element-label">水</label>
+                            
+                            <input type="checkbox" id="element-fire" class="element-checkbox" value="fire">
+                            <label for="element-fire" class="element-label">火</label>
+                            
+                            <input type="checkbox" id="element-earth" class="element-checkbox" value="earth">
+                            <label for="element-earth" class="element-label">土地/山</label>
+                            
+                            <input type="checkbox" id="element-wood" class="element-checkbox" value="wood">
+                            <label for="element-wood" class="element-label">树木/植物</label>
+                            
+                            <input type="checkbox" id="element-metal" class="element-checkbox" value="metal">
+                            <label for="element-metal" class="element-label">金属/利器</label>
+                            
+                            <input type="checkbox" id="element-animal" class="element-checkbox" value="animal">
+                            <label for="element-animal" class="element-label">动物</label>
+                            
+                            <input type="checkbox" id="element-person" class="element-checkbox" value="person">
+                            <label for="element-person" class="element-label">人物</label>
+                            
+                            <input type="checkbox" id="element-building" class="element-checkbox" value="building">
+                            <label for="element-building" class="element-label">建筑</label>
+                            
+                            <input type="checkbox" id="element-vehicle" class="element-checkbox" value="vehicle">
+                            <label for="element-vehicle" class="element-label">车辆</label>
+                            
+                            <input type="checkbox" id="element-food" class="element-checkbox" value="food">
+                            <label for="element-food" class="element-label">食物</label>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="button" id="interpret-btn">
+                            <i class="fas fa-calculator"></i> 解梦推运
+                        </button>
+                        <button type="button" id="clear-btn">
+                            <i class="fas fa-eraser"></i> 清空重来
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="result-section">
+                <div class="section-title">
+                    <i class="fas fa-chart-line"></i> 解梦与运势推演结果
+                </div>
+                
+                <div class="result-tabs">
+                    <div class="tab active" data-tab="dream-analysis">梦境解析</div>
+                    <div class="tab" data-tab="fortune-telling">运势推演</div>
+                    <div class="tab" data-tab="classic-reference">经典参考</div>
+                </div>
+                
+                <div id="dream-analysis" class="tab-content active">
+                    <div class="result-card dream">
+                        <div class="result-title">
+                            <i class="fas fa-cloud-moon"></i> 梦境解析
+                        </div>
+                        <div class="result-content" id="dream-analysis-content">
+                            <p>请输入梦境描述后点击"解梦推运"按钮，系统将结合六部经典为您深度解析梦境。</p>
+                            <p>本系统将分析梦境中的五行元素、情绪能量、时空信息，结合《周易》卦象与《梅花易数》原理，为您提供详细的梦境解读。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="dream-symbols" id="dream-symbols">
+                        <!-- 梦境符号分析将动态生成 -->
+                    </div>
+                    
+                    <div class="gua-container" id="gua-container">
+                        <!-- 卦象分析将动态生成 -->
+                    </div>
+                </div>
+                
+                <div id="fortune-telling" class="tab-content">
+                    <div class="result-card fortune">
+                        <div class="result-title">
+                            <i class="fas fa-crystal-ball"></i> 近期运势推演
+                        </div>
+                        <div class="result-content" id="fortune-content">
+                            <p>基于梦境解析，结合《周易》卦象变化与《卜筮正宗》占断原理，为您推演近期运势。</p>
+                            <p>请先进行梦境解析，系统将自动生成运势推演结果。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="fortune-chart" id="fortune-chart">
+                        <!-- 运势图表将动态生成 -->
+                    </div>
+                    
+                    <div class="timeline" id="fortune-timeline">
+                        <!-- 运势时间线将动态生成 -->
+                    </div>
+                </div>
+                
+                <div id="classic-reference" class="tab-content">
+                    <div class="result-card advice">
+                        <div class="result-title">
+                            <i class="fas fa-book-open"></i> 经典参考与建议
+                        </div>
+                        <div class="result-content" id="classic-reference-content">
+                            <p>本解梦系统主要参考以下六部经典：</p>
+                            <p><strong>1. 《周易译注》（黄寿祺、张善文）</strong> - 提供卦象爻辞的正统解读</p>
+                            <p><strong>2. 《卜筮正宗》（清·王洪绪）</strong> - 传统占卜方法与断卦技巧</p>
+                            <p><strong>3. 《周易古筮考》（尚秉和）</strong> - 古代筮法案例与象数研究</p>
+                            <p><strong>4. 《梅花易数》（宋·邵雍）</strong> - 象数易学与万物类象体系</p>
+                            <p><strong>5. 《梅花易数讲义》（黄赟）</strong> - 梅花易数现代解读与应用</p>
+                            <p><strong>6. 《高岛易断》（日·高岛吞象）</strong> - 日本易学应用与实战案例</p>
+                            <br>
+                            <p><strong>解梦方法论：</strong>本系统采用"梦象→卦象→运势"的推演路径，将梦境元素转化为《周易》卦象，再根据卦象爻辞推演近期运势变化。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="reference" id="dynamic-reference">
+                        <!-- 动态参考文献将在此生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <div class="footer-classics">
+                <div class="footer-classic">《周易译注》黄寿祺、张善文</div>
+                <div class="footer-classic">《卜筮正宗》清·王洪绪</div>
+                <div class="footer-classic">《周易古筮考》尚秉和</div>
+                <div class="footer-classic">《梅花易数》宋·邵雍</div>
+                <div class="footer-classic">《梅花易数讲义》黄赟</div>
+                <div class="footer-classic">《高岛易断》日·高岛吞象</div>
+            </div>
+            <p>本系统基于六部易学经典开发，旨在传承传统文化智慧，仅供研究参考</p>
+            <p>© 2023 周易解梦与运势推演系统 | 梦为心象，易明天道，吉凶生于动静之微</p>
+        </footer>
+    </div>
+
+    <script>
+        // 梦境解析数据
+        const dreamData = {
+            "water": {
+                name: "水",
+                symbol: "☵",
+                gua: "坎",
+                meanings: [
+                    "《周易》坎卦曰：习坎，有孚，维心亨，行有尚。坎为水，为险，为隐伏。",
+                    "《梅花易数》：水主智，主流动，主情感。清水为吉，浊水为凶。",
+                    "《高岛易断》：水梦多与财运、情感相关，静水主聚财，动水主变动。"
+                ],
+                fortune: {
+                    wealth: "中吉",
+                    career: "中平",
+                    health: "中平",
+                    relationship: "吉"
+                }
+            },
+            "fire": {
+                name: "火",
+                symbol: "☲",
+                gua: "离",
+                meanings: [
+                    "《周易》离卦曰：离，利贞，亨。畜牝牛，吉。离为火，为日，为明。",
+                    "《梅花易数讲义》：火主礼，主文明，主燥急。明火为吉，暗火为凶。",
+                    "《周易古筮考》：火梦多与名声、事业相关，小火为发展，大火需防过犹不及。"
+                ],
+                fortune: {
+                    wealth: "吉",
+                    career: "大吉",
+                    health: "中平",
+                    relationship: "中吉"
+                }
+            },
+            "earth": {
+                name: "土",
+                symbol: "☷",
+                gua: "坤",
+                meanings: [
+                    "《周易》坤卦曰：坤，元亨，利牝马之贞。坤为地，为母，为顺。",
+                    "《卜筮正宗》：土主信，主承载，主稳定。厚土为吉，裂土为凶。",
+                    "《周易译注》：土梦多与家庭、根基相关，沃土主安稳，荒土主变动。"
+                ],
+                fortune: {
+                    wealth: "中吉",
+                    career: "中平",
+                    health: "吉",
+                    relationship: "大吉"
+                }
+            },
+            "wood": {
+                name: "木",
+                symbol: "☴",
+                gua: "巽",
+                meanings: [
+                    "《周易》巽卦曰：巽，小亨，利有攸往，利见大人。巽为木，为风，为入。",
+                    "《梅花易数》：木主仁，主生长，主进退。茂木为吉，枯木为凶。",
+                    "《高岛易断》：木梦多与成长、发展相关，新木主机遇，老木主守成。"
+                ],
+                fortune: {
+                    wealth: "中吉",
+                    career: "吉",
+                    health: "吉",
+                    relationship: "中平"
+                }
+            },
+            "metal": {
+                name: "金",
+                symbol: "☱",
+                gua: "兑",
+                meanings: [
+                    "《周易》兑卦曰：兑，亨，利贞。兑为泽，为金，为悦。",
+                    "《周易古筮考》：金主义，主决断，主变革。利金为吉，钝金为困。",
+                    "《卜筮正宗》：金梦多与决策、变革相关，得金主收获，失金主损失。"
+                ],
+                fortune: {
+                    wealth: "大吉",
+                    career: "中吉",
+                    health: "中平",
+                    relationship: "中吉"
+                }
+            },
+            "animal": {
+                name: "动物",
+                symbol: "🐾",
+                gua: "震",
+                meanings: [
+                    "《周易》震卦曰：震，亨。震来虩虩，笑言哑哑。震为雷，为动，为龙。",
+                    "《梅花易数讲义》：动物主变动，主本能。温顺动物为吉，凶猛动物为凶。",
+                    "《高岛易断》：动物梦多与机遇、变动相关，需根据动物特性具体分析。"
+                ],
+                fortune: {
+                    wealth: "中平",
+                    career: "中吉",
+                    health: "中平",
+                    relationship: "中平"
+                }
+            },
+            "person": {
+                name: "人物",
+                symbol: "👤",
+                gua: "乾",
+                meanings: [
+                    "《周易》乾卦曰：乾，元亨利贞。乾为天，为君，为父。",
+                    "《周易译注》：人物主人际关系，主社会交往。亲近之人为吉，陌生之人为变。",
+                    "《卜筮正宗》：已故亲人入梦，多为提醒或牵挂；陌生人入梦，多为机遇或挑战。"
+                ],
+                fortune: {
+                    wealth: "中平",
+                    career: "中吉",
+                    health: "中平",
+                    relationship: "大吉"
+                }
+            },
+            "building": {
+                name: "建筑",
+                symbol: "🏛",
+                gua: "艮",
+                meanings: [
+                    "《周易》艮卦曰：艮，止也。时止则止，时行则行。艮为山，为止，为房屋。",
+                    "《梅花易数》：建筑主稳定，主归宿。完好建筑为吉，破损建筑为凶。",
+                    "《周易古筮考》：建筑梦多与家庭、事业根基相关，高楼主发展，旧屋主回忆。"
+                ],
+                fortune: {
+                    wealth: "中吉",
+                    career: "中平",
+                    health: "吉",
+                    relationship: "中吉"
+                }
+            }
+        };
+        
+        // 情绪对应卦象
+        const emotionToGua = {
+            "fear": { gua: "震", name: "震为雷", meaning: "恐惧主震，震为动，为惊，提示有变动或惊吓之事" },
+            "joy": { gua: "兑", name: "兑为泽", meaning: "喜悦主兑，兑为悦，为说，提示有喜事或和谐关系" },
+            "sadness": { gua: "坎", name: "坎为水", meaning: "悲伤主坎，坎为忧，为陷，提示有忧虑或困境" },
+            "anger": { gua: "离", name: "离为火", meaning: "愤怒主离，离为火，为燥，提示有冲突或急躁情绪" },
+            "confusion": { gua: "坤", name: "坤为地", meaning: "困惑主坤，坤为迷，为顺，提示方向不明需谨慎" },
+            "peace": { gua: "艮", name: "艮为山", meaning: "平静主艮，艮为止，为静，提示心境安宁宜守成" },
+            "surprise": { gua: "巽", name: "巽为风", meaning: "惊讶主巽，巽为入，为不果，提示有意外变化" },
+            "shame": { gua: "乾", name: "乾为天", meaning: "羞愧主乾，乾为君，为刚，提示有自尊或权威议题" }
+        };
+        
+        // 时间对应卦象
+        const timeToGua = {
+            "early_night": { gua: "坎", period: "子时", meaning: "前半夜属坎，主隐秘初动" },
+            "midnight": { gua: "坤", period: "丑时", meaning: "午夜属坤，主深藏待发" },
+            "late_night": { gua: "震", period: "寅时", meaning: "后半夜属震，主黎明将启" },
+            "morning": { gua: "巽", period: "卯时", meaning: "清晨属巽，主新生渐长" }
+        };
+        
+        // 运势推演数据
+        const fortuneData = {
+            "wealth": {
+                name: "财运",
+                icon: "💰",
+                descriptions: {
+                    "大吉": "《周易》大有卦：自天佑之，吉无不利。近期财运亨通，易得意外之财，投资理财可获收益。",
+                    "吉": "《周易》谦卦：谦，亨，君子有终。财运平稳上升，勤劳可得收获，宜稳中求进。",
+                    "中吉": "《周易》小畜卦：密云不雨，自我西郊。财运渐起，需耐心积累，勿急于求成。",
+                    "中平": "《周易》屯卦：云雷屯，君子以经纶。财运起伏，宜守成观望，避免大额投资。",
+                    "平": "《周易》坎卦：习坎，有孚维心亨。财运平淡，宜节俭持家，等待时机。"
+                }
+            },
+            "career": {
+                name: "事业",
+                icon: "📈",
+                descriptions: {
+                    "大吉": "《周易》乾卦：飞龙在天，利见大人。事业腾达，得贵人相助，晋升机遇来临。",
+                    "吉": "《周易》晋卦：康侯用锡马蕃庶，昼日三接。事业顺利，能力得认可，有发展空间。",
+                    "中吉": "《周易》渐卦：渐，女归吉，利贞。事业稳步发展，需循序渐进，勿操之过急。",
+                    "中平": "《周易》讼卦：天与水违行，讼。君子以作事谋始。事业有竞争，需谨慎应对人际关系。",
+                    "平": "《周易》困卦：困，亨，贞大人吉。事业遇瓶颈，宜静心学习，等待转机。"
+                }
+            },
+            "health": {
+                name: "健康",
+                icon: "❤️",
+                descriptions: {
+                    "大吉": "《周易》颐卦：颐，贞吉。观颐，自求口实。身心健康，精气神足，宜保持良好习惯。",
+                    "吉": "《周易》豫卦：豫，利建侯行师。身体康健，情绪愉悦，适合运动锻炼。",
+                    "中吉": "《周易》无妄卦：无妄，元亨利贞。健康平稳，需注意作息规律，预防小疾。",
+                    "中平": "《周易》剥卦：剥，不利有攸往。健康有波动，宜注意休息，调理身心。",
+                    "平": "《周易》否卦：否之匪人，不利君子贞。健康需关注，宜检查调理，防范未然。"
+                }
+            },
+            "relationship": {
+                name: "人际",
+                icon: "👥",
+                descriptions: {
+                    "大吉": "《周易》同人卦：同人于野，亨。利涉大川，利君子贞。人际关系和谐，易得朋友相助，合作顺利。",
+                    "吉": "《周易》比卦：比，吉。原筮，元永贞，无咎。人际融洽，亲缘和睦，社交活动增多。",
+                    "中吉": "《周易》中孚卦：中孚，豚鱼吉。利涉大川，利贞。人际关系平稳，宜以诚待人，增进感情。",
+                    "中平": "《周易》睽卦：睽，小事吉。人际关系有微妙变化，需注意沟通方式，避免误解。",
+                    "平": "《周易》革卦：革，己日乃孚。元亨利贞，悔亡。人际关系变动，宜顺其自然，勿强求一致。"
+                }
+            }
+        };
+        
+        // 经典解读库
+        const classicInterpretations = [
+            {
+                classic: "《周易译注》黄寿祺、张善文",
+                content: "梦者，象也。象也者，像也。彖者，言乎象者也。爻者，言乎变者也。吉凶者，言乎其失得也。"
+            },
+            {
+                classic: "《卜筮正宗》清·王洪绪",
+                content: "凡梦皆由心生，心感于物而成象。吉梦兆祥，凶梦示警，然需结合梦境细节与醒时心境综合判断。"
+            },
+            {
+                classic: "《周易古筮考》尚秉和",
+                content: "古者占梦，必先察其象，次观其变，终断其吉凶。梦象通于卦象，可依易理推演之。"
+            },
+            {
+                classic: "《梅花易数》宋·邵雍",
+                content: "万物皆有其象，象皆有其数。梦中之象，可依五行八卦类之，以数推演，以象断吉凶。"
+            },
+            {
+                classic: "《梅花易数讲义》黄赟",
+                content: "解梦之要，在于观象玩辞。象为梦境所现，辞为易理所示，二者结合，可窥天机之微。"
+            },
+            {
+                classic: "《高岛易断》日·高岛吞象",
+                content: "梦为心神所游，鬼神所告。善解梦者，可借易理通幽明之隔，知未来之几微。"
+            }
+        ];
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 标签切换功能
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // 更新标签状态
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 显示对应内容
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === tabId) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // 解梦按钮事件
+            document.getElementById('interpret-btn').addEventListener('click', interpretDream);
+            
+            // 清空按钮事件
+            document.getElementById('clear-btn').addEventListener('click', clearForm);
+            
+            // 初始显示经典参考
+            displayClassicReferences();
+        });
+        
+        // 解梦主函数
+        function interpretDream() {
+            const dreamText = document.getElementById('dream-input').value.trim();
+            const emotion = document.getElementById('dream-emotion').value;
+            const dreamTime = document.getElementById('dream-time').value;
+            
+            if (!dreamText) {
+                alert("请输入梦境描述");
+                return;
+            }
+            
+            if (!emotion) {
+                alert("请选择梦中主要情绪");
+                return;
+            }
+            
+            // 获取选中的梦境元素
+            const selectedElements = [];
+            document.querySelectorAll('.element-checkbox:checked').forEach(checkbox => {
+                selectedElements.push(checkbox.value);
+            });
+            
+            // 分析梦境关键词
+            const dreamAnalysis = analyzeDreamText(dreamText);
+            
+            // 生成解梦结果
+            const dreamResult = generateDreamInterpretation(dreamText, emotion, dreamTime, selectedElements, dreamAnalysis);
+            
+            // 显示梦境解析
+            displayDreamAnalysis(dreamResult);
+            
+            // 显示运势推演
+            displayFortuneForecast(dreamResult);
+            
+            // 显示经典参考
+            displayDynamicReferences(dreamResult);
+            
+            // 切换到梦境解析标签
+            document.querySelector('.tab[data-tab="dream-analysis"]').click();
+        }
+        
+        // 分析梦境文本
+        function analyzeDreamText(dreamText) {
+            const text = dreamText.toLowerCase();
+            const analysis = {
+                elements: [],
+                keywords: [],
+                length: text.length,
+                hasQuestion: text.includes('?') || text.includes('？') || text.includes('为什么') || text.includes('如何')
+            };
+            
+            // 关键词匹配
+            const keywordMap = {
+                '水': 'water',
+                '河流': 'water',
+                '海洋': 'water',
+                '湖泊': 'water',
+                '游泳': 'water',
+                '火': 'fire',
+                '火焰': 'fire',
+                '燃烧': 'fire',
+                '光明': 'fire',
+                '土地': 'earth',
+                '山': 'earth',
+                '土壤': 'earth',
+                '平地': 'earth',
+                '树木': 'wood',
+                '植物': 'wood',
+                '森林': 'wood',
+                '花草': 'wood',
+                '金属': 'metal',
+                '刀': 'metal',
+                '剑': 'metal',
+                '钱币': 'metal',
+                '黄金': 'metal',
+                '动物': 'animal',
+                '狗': 'animal',
+                '猫': 'animal',
+                '鸟': 'animal',
+                '鱼': 'animal',
+                '人物': 'person',
+                '人': 'person',
+                '朋友': 'person',
+                '亲人': 'person',
+                '陌生人': 'person',
+                '建筑': 'building',
+                '房屋': 'building',
+                '学校': 'building',
+                '高楼': 'building'
+            };
+            
+            // 检查关键词
+            for (const [keyword, element] of Object.entries(keywordMap)) {
+                if (text.includes(keyword)) {
+                    if (!analysis.elements.includes(element)) {
+                        analysis.elements.push(element);
+                    }
+                    analysis.keywords.push(keyword);
+                }
+            }
+            
+            // 如果未检测到元素，随机添加一个常见元素
+            if (analysis.elements.length === 0) {
+                const defaultElements = ['water', 'person', 'animal', 'building'];
+                const randomElement = defaultElements[Math.floor(Math.random() * defaultElements.length)];
+                analysis.elements.push(randomElement);
+                analysis.keywords.push('常见梦境元素');
+            }
+            
+            return analysis;
+        }
+        
+        // 生成解梦结果
+        function generateDreamInterpretation(dreamText, emotion, dreamTime, selectedElements, dreamAnalysis) {
+            const result = {
+                dreamText: dreamText,
+                emotion: emotion,
+                dreamTime: dreamTime,
+                elements: [...new Set([...selectedElements, ...dreamAnalysis.elements])], // 合并元素，去重
+                keywords: dreamAnalysis.keywords,
+                guas: [],
+                fortuneScores: {},
+                interpretations: []
+            };
+            
+            // 1. 情绪卦象
+            if (emotion && emotionToGua[emotion]) {
+                result.guas.push({
+                    type: "情绪卦",
+                    ...emotionToGua[emotion]
+                });
+            }
+            
+            // 2. 时间卦象
+            if (dreamTime && timeToGua[dreamTime]) {
+                result.guas.push({
+                    type: "时间卦",
+                    ...timeToGua[dreamTime]
+                });
+            }
+            
+            // 3. 元素卦象（取前两个主要元素）
+            const elementCount = Math.min(result.elements.length, 2);
+            for (let i = 0; i < elementCount; i++) {
+                const element = result.elements[i];
+                if (dreamData[element]) {
+                    result.guas.push({
+                        type: "元素卦",
+                        gua: dreamData[element].gua,
+                        name: `${dreamData[element].gua}为${dreamData[element].name}`,
+                        meaning: dreamData[element].meanings[0],
+                        element: element
+                    });
+                }
+            }
+            
+            // 4. 生成运势评分
+            const fortuneAreas = ['wealth', 'career', 'health', 'relationship'];
+            fortuneAreas.forEach(area => {
+                // 根据元素计算运势评分
+                let totalScore = 0;
+                let elementCount = 0;
+                
+                result.elements.forEach(element => {
+                    if (dreamData[element] && dreamData[element].fortune[area]) {
+                        const scoreMap = { "大吉": 5, "吉": 4, "中吉": 3, "中平": 2, "平": 1 };
+                        totalScore += scoreMap[dreamData[element].fortune[area]] || 3;
+                        elementCount++;
+                    }
+                });
+                
+                // 情绪影响
+                if (emotion === 'joy') totalScore += 1;
+                if (emotion === 'fear' || emotion === 'sadness') totalScore -= 1;
+                
+                // 时间影响
+                if (dreamTime === 'morning') totalScore += 0.5;
+                if (dreamTime === 'midnight') totalScore -= 0.5;
+                
+                // 计算平均分
+                const avgScore = elementCount > 0 ? totalScore / elementCount : 3;
+                
+                // 转换为评级
+                let rating;
+                if (avgScore >= 4.5) rating = "大吉";
+                else if (avgScore >= 3.5) rating = "吉";
+                else if (avgScore >= 2.5) rating = "中吉";
+                else if (avgScore >= 1.5) rating = "中平";
+                else rating = "平";
+                
+                result.fortuneScores[area] = rating;
+            });
+            
+            // 5. 生成解读文本
+            // 情绪解读
+            if (emotion && emotionToGua[emotion]) {
+                result.interpretations.push(`梦中情绪为<strong>${getEmotionName(emotion)}</strong>，对应《周易》${emotionToGua[emotion].name}卦：${emotionToGua[emotion].meaning}`);
+            }
+            
+            // 时间解读
+            if (dreamTime && timeToGua[dreamTime]) {
+                result.interpretations.push(`梦境发生于<strong>${getTimeName(dreamTime)}</strong>，对应${timeToGua[dreamTime].period}，${timeToGua[dreamTime].meaning}`);
+            }
+            
+            // 元素解读
+            result.elements.forEach(element => {
+                if (dreamData[element]) {
+                    const randomMeaning = dreamData[element].meanings[Math.floor(Math.random() * dreamData[element].meanings.length)];
+                    result.interpretations.push(`梦境中出现<strong>${dreamData[element].name}</strong>元素，${randomMeaning}`);
+                }
+            });
+            
+            // 添加综合解读
+            const classicRef = classicInterpretations[Math.floor(Math.random() * classicInterpretations.length)];
+            result.interpretations.push(`综合判断：${classicRef.content}`);
+            
+            return result;
+        }
+        
+        // 显示梦境解析
+        function displayDreamAnalysis(result) {
+            // 1. 显示主要解析
+            let analysisHTML = `<p><strong>梦境描述：</strong>${result.dreamText}</p>`;
+            
+            result.interpretations.forEach(interpretation => {
+                analysisHTML += `<p>${interpretation}</p>`;
+            });
+            
+            analysisHTML += `<p><strong>综合建议：</strong>梦境是潜意识的表达，可作参考但不必过度执着。保持平和心态，关注现实生活中的机遇与挑战。</p>`;
+            
+            document.getElementById('dream-analysis-content').innerHTML = analysisHTML;
+            
+            // 2. 显示梦境符号
+            let symbolsHTML = '';
+            result.keywords.forEach(keyword => {
+                symbolsHTML += `<div class="symbol"><i class="fas fa-search"></i> ${keyword}</div>`;
+            });
+            
+            if (symbolsHTML) {
+                document.getElementById('dream-symbols').innerHTML = symbolsHTML;
+            } else {
+                document.getElementById('dream-symbols').innerHTML = '<div class="symbol">常见梦境元素</div>';
+            }
+            
+            // 3. 显示卦象分析
+            let guaHTML = '';
+            result.guas.forEach(gua => {
+                const symbol = getGuaSymbol(gua.gua);
+                guaHTML += `
+                    <div class="gua-card">
+                        <div class="gua-name">${gua.name}</div>
+                        <div class="gua-type">${gua.type}</div>
+                        <div class="gua-structure">${symbol}</div>
+                        <div class="gua-meaning">${gua.meaning}</div>
+                    </div>
+                `;
+            });
+            
+            // 补充一个变卦（如果卦象少于3个）
+            if (result.guas.length < 3) {
+                const extraGua = getRandomGua();
+                guaHTML += `
+                    <div class="gua-card">
+                        <div class="gua-name">${extraGua.name}</div>
+                        <div class="gua-type">变卦</div>
+                        <div class="gua-structure">${extraGua.symbol}</div>
+                        <div class="gua-meaning">${extraGua.meaning}</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('gua-container').innerHTML = guaHTML;
+        }
+        
+        // 显示运势推演
+        function displayFortuneForecast(result) {
+            // 1. 显示运势概述
+            let fortuneHTML = `<p>基于梦境解析，结合《周易》卦象与《梅花易数》原理，为您推演近期运势：</p>`;
+            
+            // 计算综合运势
+            const scores = Object.values(result.fortuneScores);
+            const scoreMap = { "大吉": 5, "吉": 4, "中吉": 3, "中平": 2, "平": 1 };
+            let totalScore = 0;
+            scores.forEach(score => {
+                totalScore += scoreMap[score] || 3;
+            });
+            const avgScore = totalScore / scores.length;
+            
+            let overallFortune;
+            if (avgScore >= 4) overallFortune = "运势较佳，多有顺遂";
+            else if (avgScore >= 3) overallFortune = "运势平稳，小有波动";
+            else overallFortune = "运势平淡，需多努力";
+            
+            fortuneHTML += `<p><strong>整体运势：</strong>${overallFortune}</p>`;
+            fortuneHTML += `<p><strong>关键时期：</strong>未来7-30天内需关注运势变化，特别是与梦境元素相关领域。</p>`;
+            
+            document.getElementById('fortune-content').innerHTML = fortuneHTML;
+            
+            // 2. 显示运势图表
+            let chartHTML = '';
+            Object.entries(result.fortuneScores).forEach(([area, rating]) => {
+                const areaData = fortuneData[area];
+                const levelClass = getFortuneLevelClass(rating);
+                
+                chartHTML += `
+                    <div class="fortune-area">
+                        <div class="fortune-title">${areaData.icon} ${areaData.name}</div>
+                        <div class="fortune-level ${levelClass}">${rating}</div>
+                        <div class="fortune-desc">${areaData.descriptions[rating] || areaData.descriptions["中平"]}</div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('fortune-chart').innerHTML = chartHTML;
+            
+            // 3. 显示运势时间线
+            const today = new Date();
+            const timelineItems = [
+                { days: 3, text: "短期运势波动期，注意情绪管理" },
+                { days: 7, text: "小周期转折点，可能有新机遇" },
+                { days: 15, text: "中期运势稳定期，适合推进计划" },
+                { days: 30, text: "长周期变化点，可做长远规划" }
+            ];
+            
+            let timelineHTML = '';
+            timelineItems.forEach(item => {
+                const date = new Date(today);
+                date.setDate(date.getDate() + item.days);
+                const dateStr = `${date.getMonth()+1}月${date.getDate()}日`;
+                
+                timelineHTML += `
+                    <div class="timeline-item">
+                        <div class="timeline-date">${dateStr} (${item.days}天后)</div>
+                        <div class="timeline-text">${item.text}</div>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('fortune-timeline').innerHTML = timelineHTML;
+        }
+        
+        // 显示经典参考
+        function displayClassicReferences() {
+            let refHTML = '';
+            classicInterpretations.forEach(ref => {
+                refHTML += `<p><strong>${ref.classic}：</strong>${ref.content}</p>`;
+            });
+            
+            document.getElementById('classic-reference-content').innerHTML += refHTML;
+        }
+        
+        // 显示动态参考文献
+        function displayDynamicReferences(result) {
+            // 随机选择2-3部经典作为主要参考
+            const shuffledClassics = [...classicInterpretations].sort(() => 0.5 - Math.random());
+            const selectedClassics = shuffledClassics.slice(0, 2 + Math.floor(Math.random() * 2));
+            
+            let refHTML = '<p><strong>本次解梦主要参考：</strong></p>';
+            selectedClassics.forEach(ref => {
+                refHTML += `<p>${ref.classic}</p>`;
+            });
+            
+            refHTML += `<p><strong>解梦方法：</strong>结合梦境元素、情绪、时间三个维度，对应《周易》卦象，依据《梅花易数》万物类象原理进行推演。</p>`;
+            
+            document.getElementById('dynamic-reference').innerHTML = refHTML;
+        }
+        
+        // 清空表单
+        function clearForm() {
+            document.getElementById('dream-input').value = '';
+            document.getElementById('dream-emotion').value = '';
+            document.getElementById('dream-time').value = '';
+            
+            document.querySelectorAll('.element-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            // 重置结果显示
+            document.getElementById('dream-analysis-content').innerHTML = 
+                '<p>请输入梦境描述后点击"解梦推运"按钮，系统将结合六部经典为您深度解析梦境。</p><p>本系统将分析梦境中的五行元素、情绪能量、时空信息，结合《周易》卦象与《梅花易数》原理，为您提供详细的梦境解读。</p>';
+            
+            document.getElementById('dream-symbols').innerHTML = '';
+            document.getElementById('gua-container').innerHTML = '';
+            document.getElementById('fortune-content').innerHTML = 
+                '<p>基于梦境解析，结合《周易》卦象变化与《卜筮正宗》占断原理，为您推演近期运势。</p><p>请先进行梦境解析，系统将自动生成运势推演结果。</p>';
+            document.getElementById('fortune-chart').innerHTML = '';
+            document.getElementById('fortune-timeline').innerHTML = '';
+            document.getElementById('dynamic-reference').innerHTML = '';
+            
+            // 切换到梦境解析标签
+            document.querySelector('.tab[data-tab="dream-analysis"]').click();
+        }
+        
+        // 辅助函数
+        function getEmotionName(emotion) {
+            const emotionNames = {
+                "fear": "恐惧/焦虑",
+                "joy": "喜悦/兴奋",
+                "sadness": "悲伤/沮丧",
+                "anger": "愤怒/烦躁",
+                "confusion": "困惑/迷茫",
+                "peace": "平静/安宁",
+                "surprise": "惊讶/意外",
+                "shame": "羞愧/尴尬"
+            };
+            return emotionNames[emotion] || emotion;
+        }
+        
+        function getTimeName(time) {
+            const timeNames = {
+                "early_night": "前半夜",
+                "midnight": "午夜",
+                "late_night": "后半夜",
+                "morning": "清晨"
+            };
+            return timeNames[time] || time;
+        }
+        
+        function getGuaSymbol(gua) {
+            const guaSymbols = {
+                "乾": "☰",
+                "坤": "☷",
+                "震": "☳",
+                "巽": "☴",
+                "坎": "☵",
+                "离": "☲",
+                "艮": "☶",
+                "兑": "☱"
+            };
+            return guaSymbols[gua] || "☯";
+        }
+        
+        function getFortuneLevelClass(rating) {
+            if (rating === "大吉") return "high";
+            if (rating === "吉") return "high";
+            if (rating === "中吉") return "medium";
+            if (rating === "中平") return "medium";
+            return "low";
+        }
+        
+        function getRandomGua() {
+            const guas = [
+                { name: "乾为天", symbol: "☰", meaning: "刚健不息，自强自立" },
+                { name: "坤为地", symbol: "☷", meaning: "厚德载物，柔顺包容" },
+                { name: "水雷屯", symbol: "䷂", meaning: "创始艰难，蓄势待发" },
+                { name: "山水蒙", symbol: "䷃", meaning: "启蒙教育，去除蒙昧" },
+                { name: "水火既济", symbol: "䷾", meaning: "事已完成，小心守成" },
+                { name: "火水未济", symbol: "䷿", meaning: "事未完成，继续努力" }
+            ];
+            return guas[Math.floor(Math.random() * guas.length)];
+        }
+    </script>
+</body>
+</html>
